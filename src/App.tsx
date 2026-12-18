@@ -53,7 +53,7 @@ export default function App() {
   const [dataset, setDataset] = useState<Dataset | null>(null)
   const [dataError, setDataError] = useState('')
   const [criteria, setCriteria] = useState<Criteria>(defaults)
-  const [result, setResult] = useState<{ base: number; corrected: number; row: Row | null } | null>(null)
+  const [result, setResult] = useState<{ base: number | null; corrected: number | null; row: Row | null } | null>(null)
   const [images, setImages] = useState<MahjongImage[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [page, setPage] = useState(1)
@@ -137,9 +137,8 @@ export default function App() {
   }
   function searchEV(e: FormEvent) {
     e.preventDefault()
-    if (calculated?.base !== null && calculated?.base !== undefined && calculated.corrected !== null)
-      setResult({ base: calculated.base, corrected: calculated.corrected, row: calculated.row })
-    else setResult(null)
+    if (!calculated) return
+    setResult({ base: calculated.base, corrected: calculated.corrected, row: calculated.row })
   }
 
   return <div className="app-shell">
@@ -172,6 +171,7 @@ export default function App() {
         <section className="panel result-panel">
           <div className="panel-title"><span>検索結果</span><small>RESULT</small></div>
           {!result ? <div className="empty-state">検索条件を入力して「期待値を検索」を押してください。</div> :
+            result.base === null || result.corrected === null ? <div className="notice warning">該当する要求打点がありません。条件を変更して再検索してください。</div> :
             <><div className="metric-grid"><Metric label="要求打点" value={yen(result.base)}/><Metric label="修正済み要求打点" value={yen(result.corrected)}/></div>
             {result.row ? <div className="result-table-wrap"><table><thead><tr>{Object.keys(result.row).map(k=><th key={k}>{k}</th>)}</tr></thead><tbody><tr>{Object.values(result.row).map((v,i)=><td key={i}>{v}</td>)}</tr></tbody></table></div> :
               <div className="notice warning">必要打点が跳満以上です。修正済み要求打点：{yen(result.corrected)}</div>}</>}
