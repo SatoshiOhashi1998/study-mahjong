@@ -1,42 +1,39 @@
 # Study Mahjong
 
-三人麻雀の期待値検索と、対局スクリーンショットの振り返りを行うアプリです。
+React + TypeScript + Vite で再構築する三人麻雀学習アプリです。旧Flask版の三麻期待値検索を移植し、対局スクリーンショットのライブラリ機能を統合します。
 
 ## 機能
 
-- 三麻の要求打点・期待値データ検索（既存機能を新構成へ移行予定）
-- スクリーンショットのライブラリ管理
-- 日付・タイトル・メモ・タグの編集
-- SHA-256による画像識別（ファイル名変更後も同一画像として扱う）
-- 画像フォルダの再スキャン
+- 三麻の要求打点・アガリ期待値検索
+- 放銃率一覧
+- スクリーンショット一覧・検索・タグ絞り込み
+- 画像の日付・タイトル・メモ・タグ編集
+- SHA-256による画像識別とフォルダ再スキャン（Flask API側）
+- 画像ファイルは移動・コピーせず、指定ディレクトリから参照
 
-## 開発環境
-
-Python 3.11以降を推奨します。
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-
-.env の `MAHJONG_IMAGE_DIR` にスクリーンショットの保存先を指定します。
-`MAHJONG_DB_PATH` は省略可能で、省略時は `data/mahjong.db` を使用します。
-
-## 起動
+## 開発
 
 ```powershell
-python run.py
+npm install
+npm run dev
 ```
 
-APIは `/api/mahjong` 以下にあります。
+Vite開発サーバーではAPIをPersonalHub（localhost:5000）にプロキシする設定を追加予定です。
 
-- `GET /api/mahjong/images`
-- `GET /api/mahjong/images/{id}`
-- `PATCH /api/mahjong/images/{id}`
-- `GET /api/mahjong/images/{id}/file`
-- `GET /api/mahjong/tags`
-- `POST /api/mahjong/scan`
+## ビルド
 
-画像ファイル自体は移動・コピー・削除しません。DBには画像のパスとメタデータのみを保存します。
+```powershell
+npm run build
+```
+
+ビルド成果物は `dist/` です。PersonalHubでは `app/static/react/StudyMahjong/` に配置し、`/react/StudyMahjong/` から配信します。
+
+## API契約
+
+- `GET /api/mahjong/expectations` : 期待値検索用CSVデータ一式
+- `GET /api/mahjong/images` : 画像一覧（page, per_page, q, tag）
+- `GET /api/mahjong/images/{id}` : 画像詳細
+- `PATCH /api/mahjong/images/{id}` : 画像メタデータ更新
+- `GET /api/mahjong/images/{id}/file` : 画像ファイル
+- `GET /api/mahjong/tags` : タグ一覧
+- `POST /api/mahjong/scan` : 画像フォルダ再スキャン
