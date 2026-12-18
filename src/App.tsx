@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { BookOpen, Images, Search, RefreshCw, ChevronLeft, ChevronRight, X, Save, Tags, AlertCircle } from 'lucide-react'
 
 type Row = Record<string, string | number>
@@ -135,7 +135,7 @@ export default function App() {
   function update<K extends keyof Criteria>(key: K, value: Criteria[K]) {
     setCriteria(current => ({ ...current, [key]: value }))
   }
-  function searchEV(e: React.FormEvent) {
+  function searchEV(e: FormEvent) {
     e.preventDefault()
     if (calculated?.base !== null && calculated?.base !== undefined && calculated.corrected !== null)
       setResult({ base: calculated.base, corrected: calculated.corrected, row: calculated.row })
